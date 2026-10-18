@@ -14,7 +14,7 @@ using @component {
 test "inline import func type check" {
   let func_type : ComponentFuncType = {
     params: [
-      { name: b"arg", type_: ComponentValType::Primitive(PrimitiveType::U32) },
+      { name: b"arg", type_: ComponentValType::Primitive(PrimitiveType::U32), },
     ],
     results: [],
     is_async: false,
@@ -55,7 +55,7 @@ test "inline import func type check" {
 test "inline import func mismatch" {
   let func_type : ComponentFuncType = {
     params: [
-      { name: b"arg", type_: ComponentValType::Primitive(PrimitiveType::U32) },
+      { name: b"arg", type_: ComponentValType::Primitive(PrimitiveType::U32), },
     ],
     results: [],
     is_async: false,
@@ -94,13 +94,13 @@ test "inline import interface type check" {
   let func_type : ComponentFuncType = {
     params: [],
     results: [
-      { name: None, type_: ComponentValType::Primitive(PrimitiveType::String) },
+      { name: None, type_: ComponentValType::Primitive(PrimitiveType::String), },
     ],
     is_async: false,
   }
   let inst_def : InstanceTypeDef = {
     exports: [
-      InstanceExport::{ name: b"greet", type_ref: ComponentTypeRef::Func(0U) },
+      InstanceExport::{ name: b"greet", type_ref: ComponentTypeRef::Func(0U), },
     ],
     entries: [InstanceTypeEntry::Local(ComponentTypeDef::Func(func_type))],
   }
@@ -141,13 +141,13 @@ test "inline import interface mismatch" {
   let func_type : ComponentFuncType = {
     params: [],
     results: [
-      { name: None, type_: ComponentValType::Primitive(PrimitiveType::String) },
+      { name: None, type_: ComponentValType::Primitive(PrimitiveType::String), },
     ],
     is_async: false,
   }
   let inst_def : InstanceTypeDef = {
     exports: [
-      InstanceExport::{ name: b"greet", type_ref: ComponentTypeRef::Func(0U) },
+      InstanceExport::{ name: b"greet", type_ref: ComponentTypeRef::Func(0U), },
     ],
     entries: [InstanceTypeEntry::Local(ComponentTypeDef::Func(func_type))],
   }

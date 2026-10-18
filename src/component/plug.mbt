@@ -7,7 +7,10 @@ suberror PlugError {
 }
 
 ///|
-pub impl Show for PlugError with output(self, logger) {
+pub extend PlugError with Show::{to_string, output}
+
+///|
+pub impl Show for PlugError with fn output(self, logger) {
   match self {
     Parse(e) => {
       logger.write_string("Parse(")
@@ -30,9 +33,9 @@ pub impl Show for PlugError with output(self, logger) {
 
 ///|
 priv struct PlugExportRef {
-  plug_idx : Int
+  plug_idx : Int32
   name : Bytes
-  export_index : Int
+  export_index : Int32
 }
 
 ///|
@@ -45,17 +48,17 @@ priv struct ImportPlan {
 ///|
 priv enum ImportSource {
   Plug(PlugExportRef)
-  Forwarded(Int) // index in forwarded imports list
+  Forwarded(Int32) // index in forwarded imports list
 }
 
 ///|
 pub struct IndexState {
-  mut func : UInt
-  mut value : UInt
-  mut type_ : UInt
-  mut component : UInt
-  mut instance : UInt
-  mut core_module : UInt
+  mut func : UInt32
+  mut value : UInt32
+  mut type_ : UInt32
+  mut component : UInt32
+  mut instance : UInt32
+  mut core_module : UInt32
 }
 
 ///|
@@ -71,7 +74,7 @@ pub fn IndexState::new() -> IndexState {
 }
 
 ///|
-pub fn IndexState::next(self : IndexState, kind : ExternKind) -> UInt {
+pub fn IndexState::next(self : IndexState, kind : ExternKind) -> UInt32 {
   match kind {
     Func => {
       let idx = self.func
@@ -113,7 +116,7 @@ fn is_supported_kind(_kind : ExternKind) -> Bool {
 
 ///|
 /// Extract type index from import raw_desc. Returns -1 if no type reference.
-fn extract_type_index_from_raw_desc(raw_desc : Bytes) -> Int {
+fn extract_type_index_from_raw_desc(raw_desc : Bytes) -> Int32 {
   if raw_desc.length() < 2 {
     return -1
   }
@@ -146,7 +149,7 @@ fn bytes_eq(a : Bytes, b : Bytes) -> Bool {
 fn build_import_detail_map(
   detail : ComponentDetail,
 ) -> Map[String, ComponentImportDetail] {
-  let map : Map[String, ComponentImportDetail] = {}
+  let map : Map[String, ComponentImportDetail] = Map([])
   for imp in detail.imports {
     map.set(imp.name.to_string(), imp)
   }
@@ -158,12 +161,12 @@ fn merge_import_info(
   merged : Array[ImportInfo],
   merged_details : Array[ComponentImportDetail],
   merged_sources : Array[ComponentDetail],
-  index_map : Map[String, UInt],
+  index_map : Map[String, UInt32],
   info : ImportInfo,
   detail : ComponentImportDetail,
   source_detail : ComponentDetail,
   best_effort : Bool,
-) -> Result[UInt, PlugError] {
+) -> Result[UInt32, PlugError] {
   let key = info.name.to_string()
   match index_map.get(key) {
     Some(idx) => {
@@ -215,7 +218,7 @@ fn match_plug_export(
     for export_index in 0..<exports.length() {
       let exp = exports[export_index]
       if exp.kind == kind && bytes_eq(exp.name, name) {
-        return Some({ plug_idx, name: exp.name, export_index })
+        return Some({ plug_idx, name: exp.name, export_index, })
       }
     }
   }
@@ -250,7 +253,7 @@ fn parse_detail(bytes : Bytes) -> Result[ComponentDetail, PlugError] {
 pub fn plug_components(
   socket_bytes : Bytes,
   plug_bytes : Array[Bytes],
-  best_effort? : Bool = false,
+  best_effort~ : Bool = false,
 ) -> Result[Bytes, PlugError] {
   let socket_info = match parse_info(socket_bytes) {
     Ok(v) => v
@@ -294,7 +297,7 @@ pub fn plug_components(
     }
     match match_plug_export(imp.name, imp.kind, plug_exports) {
       Some(found) => {
-        plans.push({ name: imp.name, kind: imp.kind, source: Plug(found) })
+        plans.push({ name: imp.name, kind: imp.kind, source: Plug(found), })
         used_plug = true
         used_plug_flags[found.plug_idx] = true
       }
@@ -311,7 +314,7 @@ pub fn plug_components(
         let idx = forwarded_imports.length()
         forwarded_imports.push(imp)
         forwarded_details.push(detail)
-        plans.push({ name: imp.name, kind: imp.kind, source: Forwarded(idx) })
+        plans.push({ name: imp.name, kind: imp.kind, source: Forwarded(idx), })
       }
     }
   }
@@ -321,8 +324,8 @@ pub fn plug_components(
   let merged_imports : Array[ImportInfo] = []
   let merged_details : Array[ComponentImportDetail] = []
   let merged_sources : Array[ComponentDetail] = []
-  let import_index_map : Map[String, UInt] = {}
-  let forwarded_indices : Array[UInt] = Array::make(
+  let import_index_map : Map[String, UInt32] = Map([])
+  let forwarded_indices : Array[UInt32] = Array::make(
     forwarded_imports.length(),
     0U,
   )
@@ -343,10 +346,10 @@ pub fn plug_components(
     }
     forwarded_indices[i] = merged_idx
   }
-  let plug_import_indices : Array[Array[UInt]] = []
+  let plug_import_indices : Array[Array[UInt32]] = []
   for plug_idx in 0..<plug_infos.length() {
     let imports = plug_infos[plug_idx].imports
-    let indices : Array[UInt] = Array::make(imports.length(), 0U)
+    let indices : Array[UInt32] = Array::make(imports.length(), 0U)
     if used_plug_flags[plug_idx] {
       let detail_map = plug_import_detail_maps[plug_idx]
       let plug_detail = plug_details[plug_idx]
@@ -415,7 +418,7 @@ pub fn plug_components(
   let index_state = IndexState::new()
 
   // Component indices (used plugs first, socket last)
-  let plug_component_indices : Array[UInt?] = Array::make(
+  let plug_component_indices : Array[UInt32?] = Array::make(
     plug_bytes.length(),
     None,
   )
@@ -427,7 +430,7 @@ pub fn plug_components(
   let socket_component_idx = index_state.next(ExternKind::Component)
 
   // Import indices (merged)
-  let merged_import_indices : Array[UInt] = Array::make(
+  let merged_import_indices : Array[UInt32] = Array::make(
     merged_imports.length(),
     0U,
   )
@@ -448,7 +451,7 @@ pub fn plug_components(
   }
 
   // Plug instance indices
-  let plug_instance_indices : Array[UInt?] = Array::make(
+  let plug_instance_indices : Array[UInt32?] = Array::make(
     plug_bytes.length(),
     None,
   )
@@ -459,7 +462,7 @@ pub fn plug_components(
   }
 
   // Alias indices for plug exports used in socket imports
-  let plan_alias_indices : Array[UInt?] = Array::make(plans.length(), None)
+  let plan_alias_indices : Array[UInt32?] = Array::make(plans.length(), None)
   for i in 0..<plans.length() {
     let plan = plans[i]
     match plan.source {
@@ -475,7 +478,7 @@ pub fn plug_components(
   let socket_instance_idx = index_state.next(ExternKind::Instance)
 
   // Alias indices for socket exports
-  let socket_export_alias_indices : Array[UInt] = []
+  let socket_export_alias_indices : Array[UInt32] = []
   for exp in socket_info.exports {
     socket_export_alias_indices.push(index_state.next(exp.kind))
   }
@@ -506,7 +509,7 @@ pub fn plug_components(
   // but we only need the ones that contain type indices used in import raw_desc.
 
   // Collect needed type indices from forwarded imports
-  let needed_socket_types : Array[Int] = []
+  let needed_socket_types : Array[Int32] = []
   for i in 0..<merged_imports.length() {
     let imp = merged_imports[i]
     let type_idx = extract_type_index_from_raw_desc(imp.raw_desc)
@@ -597,7 +600,7 @@ pub fn plug_components(
       let indices = plug_import_indices[i]
       for j in 0..<imports.length() {
         let imp = imports[j]
-        args.push({ name: imp.name, kind: imp.kind, idx: indices[j] })
+        args.push({ name: imp.name, kind: imp.kind, idx: indices[j], })
       }
       let inst_bytes = encode_instance(comp_idx, args)
       append_bytes(payload, inst_bytes)
@@ -645,12 +648,12 @@ pub fn plug_components(
     match plan.source {
       Plug(_) =>
         match plan_alias_indices[i] {
-          Some(idx) => args.push({ name: plan.name, kind: plan.kind, idx })
+          Some(idx) => args.push({ name: plan.name, kind: plan.kind, idx, })
           None => ()
         }
       Forwarded(fwd_idx) => {
         let idx = forwarded_indices[fwd_idx]
-        args.push({ name: plan.name, kind: plan.kind, idx })
+        args.push({ name: plan.name, kind: plan.kind, idx, })
       }
     }
   }

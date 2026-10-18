@@ -1,7 +1,11 @@
 ///|
 /// Parse a component binary to extract import/export summaries.
 pub fn parse_component_info(bytes : Bytes) -> Result[ComponentInfo, ParseError] {
-  try? parse_component_info_raise(bytes)
+  try parse_component_info_raise(bytes) catch {
+    error => Err(error)
+  } noraise {
+    info => Ok(info)
+  }
 }
 
 ///|
@@ -9,7 +13,11 @@ pub fn parse_component_info(bytes : Bytes) -> Result[ComponentInfo, ParseError] 
 pub fn parse_component_detail(
   bytes : Bytes,
 ) -> Result[ComponentDetail, ParseError] {
-  try? parse_component_detail_raise(bytes)
+  try parse_component_detail_raise(bytes) catch {
+    error => Err(error)
+  } noraise {
+    detail => Ok(detail)
+  }
 }
 
 ///|
@@ -49,7 +57,7 @@ fn parse_component_info_raise(bytes : Bytes) -> ComponentInfo raise ParseError {
         for _ in 0U..<count {
           let (name, _url) = parse_externname(parser)
           let (kind, raw_desc) = parse_externdesc_raw(parser)
-          imports.push({ name, kind, raw_desc })
+          imports.push({ name, kind, raw_desc, })
         }
       }
       11 => {
@@ -64,7 +72,7 @@ fn parse_component_info_raise(bytes : Bytes) -> ComponentInfo raise ParseError {
             // We already consumed the kind byte, so skip the rest
             skip_externdesc_with_kind(parser, externtypeopt)
           }
-          exports.push({ name, kind })
+          exports.push({ name, kind, })
         }
       }
       _ =>
@@ -72,7 +80,7 @@ fn parse_component_info_raise(bytes : Bytes) -> ComponentInfo raise ParseError {
         parser.set_pos(section_start + section_size.reinterpret_as_int())
     }
   }
-  { imports, exports }
+  { imports, exports, }
 }
 
 ///|
@@ -164,7 +172,7 @@ fn parse_component_detail_raise(
           let name = parse_component_name(parser)
           let type_ref = parse_component_type_ref(parser)
           let kind = extern_kind_of_type_ref(type_ref)
-          let detail = { name, kind, type_ref }
+          let detail = { name, kind, type_ref, }
           if kind == ExternKind::Component {
             imported_components.push(type_ref)
           } else if kind == ExternKind::Instance {
@@ -184,7 +192,7 @@ fn parse_component_detail_raise(
             0x01 => Some(parse_component_type_ref(parser))
             _ => raise ParseError::InvalidFormat("invalid export type option")
           }
-          exports.push({ name, kind, index, type_ref })
+          exports.push({ name, kind, index, type_ref, })
         }
       }
       _ => parser.set_pos(section_end)
@@ -329,7 +337,7 @@ fn parse_component_instance(
         let name = parse_component_name(parser)
         let kind = parse_component_external_kind(parser)
         let _ = parser.read_u32_leb128()
-        exports.push({ name, kind })
+        exports.push({ name, kind, })
       }
       ComponentInstanceDef::FromExports(exports)
     }
@@ -359,15 +367,15 @@ fn parse_component_type(parser : Parser) -> ComponentTypeDef raise ParseError {
       for _ in 0U..<param_count {
         let name = parser.read_name()
         let ty = parse_component_valtype(parser)
-        params.push({ name, type_: ty })
+        params.push({ name, type_: ty, })
       }
       let result = parse_component_result(parser)
       let results : Array[ComponentResult] = []
       match result {
-        Some(ty) => results.push({ name: None, type_: ty })
+        Some(ty) => results.push({ name: None, type_: ty, })
         None => ()
       }
-      ComponentTypeDef::Func({ params, results, is_async })
+      ComponentTypeDef::Func({ params, results, is_async, })
     }
     0x41 => {
       let decl_count = parser.read_u32_leb128()
@@ -389,12 +397,12 @@ fn parse_component_type(parser : Parser) -> ComponentTypeDef raise ParseError {
           0x04 => {
             let name = parse_component_name(parser)
             let type_ref = parse_component_type_ref(parser)
-            exports.push({ name, type_ref })
+            exports.push({ name, type_ref, })
           }
           _ => raise ParseError::InvalidFormat("invalid component type decl")
         }
       }
-      ComponentTypeDef::Component({ exports, entries, core_types })
+      ComponentTypeDef::Component({ exports, entries, core_types, })
     }
     0x42 => {
       let decl_count = parser.read_u32_leb128()
@@ -415,12 +423,12 @@ fn parse_component_type(parser : Parser) -> ComponentTypeDef raise ParseError {
           0x04 => {
             let name = parse_component_name(parser)
             let type_ref = parse_component_type_ref(parser)
-            exports.push({ name, type_ref })
+            exports.push({ name, type_ref, })
           }
           _ => raise ParseError::InvalidFormat("invalid instance type decl")
         }
       }
-      ComponentTypeDef::Instance({ exports, entries })
+      ComponentTypeDef::Instance({ exports, entries, })
     }
     _ => {
       let ty = parse_component_valtype_with_tag(
@@ -471,7 +479,7 @@ fn parse_component_valtype(
 ///|
 fn parse_component_valtype_with_tag(
   parser : Parser,
-  kind : Int,
+  kind : Int32,
 ) -> ComponentValType raise ParseError {
   match kind {
     0x7F => ComponentValType::Primitive(PrimitiveType::Bool)
@@ -493,7 +501,7 @@ fn parse_component_valtype_with_tag(
       for _ in 0U..<field_count {
         let name = parser.read_name()
         let ty = parse_component_valtype(parser)
-        fields.push({ name, type_: ty })
+        fields.push({ name, type_: ty, })
       }
       ComponentValType::Record(fields)
     }
@@ -514,7 +522,7 @@ fn parse_component_valtype_with_tag(
         } else {
           None
         }
-        cases.push({ name, type_: ty, refines })
+        cases.push({ name, type_: ty, refines, })
       }
       ComponentValType::Variant(cases)
     }
@@ -702,7 +710,7 @@ fn parse_core_type_raw(parser : Parser) -> CoreTypeRaw raise ParseError {
   } else {
     CoreTypeKind::Other
   }
-  { kind: kind_enum, raw }
+  { kind: kind_enum, raw, }
 }
 
 ///|
@@ -855,7 +863,7 @@ fn parse_externdesc_raw(
 ///|
 fn skip_externdesc_with_kind(
   parser : Parser,
-  kind : UInt,
+  kind : UInt32,
 ) -> Unit raise ParseError {
   match kind {
     0x00 => {

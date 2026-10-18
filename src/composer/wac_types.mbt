@@ -4,7 +4,10 @@ suberror WacParseError {
 }
 
 ///|
-pub impl Show for WacParseError with output(self, logger) {
+pub extend WacParseError with Show::{to_string, output}
+
+///|
+pub impl Show for WacParseError with fn output(self, logger) {
   let Message(s) = self
   logger.write_string("Message(")
   Show::output(s, logger)
@@ -19,11 +22,17 @@ pub(all) struct WacDocument {
 } derive(ToJson)
 
 ///|
+pub extend WacDocument with ToJson::{to_json}
+
+///|
 pub(all) enum WacStmt {
   Let(String, WacExpr)
   Export(WacExport)
   Import(WacImport)
 } derive(ToJson)
+
+///|
+pub extend WacStmt with ToJson::{to_json}
 
 ///|
 pub(all) struct WacName {
@@ -32,11 +41,17 @@ pub(all) struct WacName {
 } derive(ToJson)
 
 ///|
+pub extend WacName with ToJson::{to_json}
+
+///|
 pub(all) struct WacImport {
   local_name : String
   import_name : String
   ty : WacImportType
 } derive(ToJson)
+
+///|
+pub extend WacImport with ToJson::{to_json}
 
 ///|
 pub(all) enum WacImportType {
@@ -47,11 +62,17 @@ pub(all) enum WacImportType {
 } derive(ToJson)
 
 ///|
+pub extend WacImportType with ToJson::{to_json}
+
+///|
 pub(all) struct WacExport {
   expr : WacExpr
   all : Bool
   as_name : String?
 } derive(ToJson)
+
+///|
+pub extend WacExport with ToJson::{to_json}
 
 ///|
 pub(all) enum WacExpr {
@@ -61,10 +82,16 @@ pub(all) enum WacExpr {
 } derive(ToJson)
 
 ///|
+pub extend WacExpr with ToJson::{to_json}
+
+///|
 pub(all) struct WacNew {
   pkg : String
   args : Array[WacArg]
 } derive(ToJson)
+
+///|
+pub extend WacNew with ToJson::{to_json}
 
 ///|
 pub(all) enum WacArg {
@@ -73,6 +100,9 @@ pub(all) enum WacArg {
   Named(WacName, WacExpr)
   Inferred(WacExpr)
 } derive(ToJson)
+
+///|
+pub extend WacArg with ToJson::{to_json}
 
 ///|
 pub(all) struct WacResolveSummary {
@@ -84,10 +114,16 @@ pub(all) struct WacResolveSummary {
 } derive(ToJson)
 
 ///|
+pub extend WacResolveSummary with ToJson::{to_json}
+
+///|
 pub(all) struct WacInstantiationSummary {
   name : String
   component : String
   args : Array[String]
 } derive(ToJson)
+
+///|
+pub extend WacInstantiationSummary with ToJson::{to_json}
 
 ///|

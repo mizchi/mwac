@@ -1,12 +1,12 @@
 ///|
 priv struct WacParser {
   bytes : Bytes
-  mut pos : Int
+  mut pos : Int32
 }
 
 ///|
 fn WacParser::new(input : String) -> WacParser {
-  { bytes: @utf8.encode(input), pos: 0 }
+  { bytes: @utf8.encode(input), pos: 0, }
 }
 
 ///|
@@ -20,7 +20,7 @@ fn is_space(b : Byte) -> Bool {
 ///|
 fn is_ident_start(b : Byte) -> Bool {
   match b {
-    b'a'..=b'z' | b'A'..=b'Z' | b'_' => true
+    b'a'..<=b'z' | b'A'..<=b'Z' | b'_' => true
     _ => false
   }
 }
@@ -158,7 +158,7 @@ fn WacParser::parse_ident(self : WacParser) -> String raise WacParseError {
     }
     self.pos = self.pos + 1
   }
-  let slice = self.bytes[start:self.pos].to_bytes()
+  let slice = self.bytes[start:self.pos].to_owned()
   wac_bytes_to_string(slice)
 }
 
@@ -250,7 +250,7 @@ fn WacParser::parse_brace_block(self : WacParser) -> String raise WacParseError 
     }
   }
   let end = self.pos
-  wac_bytes_to_string(self.bytes[start:end].to_bytes())
+  wac_bytes_to_string(self.bytes[start:end].to_owned())
 }
 
 ///|
@@ -288,7 +288,7 @@ fn WacParser::parse_until_semicolon(
   if self.pos >= self.bytes.length() {
     raise WacParseError::Message("unterminated inline type")
   }
-  wac_bytes_to_string(self.bytes[start:self.pos].to_bytes())
+  wac_bytes_to_string(self.bytes[start:self.pos].to_owned())
 }
 
 ///|
@@ -327,11 +327,11 @@ fn WacParser::parse_name_or_string(
   match self.peek() {
     Some(b) if b == b'"' => {
       let value = self.parse_string_literal()
-      { value, exact: true }
+      { value, exact: true, }
     }
     _ => {
       let value = self.parse_ident()
-      { value, exact: false }
+      { value, exact: false, }
     }
   }
 }
@@ -351,7 +351,7 @@ fn WacParser::parse_package(self : WacParser) -> String raise WacParseError {
     }
     self.pos = self.pos + 1
   }
-  let slice = self.bytes[start:self.pos].to_bytes()
+  let slice = self.bytes[start:self.pos].to_owned()
   wac_bytes_to_string(slice)
 }
 
@@ -412,7 +412,7 @@ fn WacParser::parse_expr(self : WacParser) -> WacExpr raise WacParseError {
       self.skip_ws()
       let _ = self.consume_char(b',')
     }
-    return WacExpr::New({ pkg, args })
+    return WacExpr::New({ pkg, args, })
   }
   if self.consume_char(b'(') {
     let inner = self.parse_expr()
@@ -437,13 +437,13 @@ fn WacParser::parse_access_tail(
     }
     if self.consume_char(b'.') {
       let name = self.parse_ident()
-      cur = WacExpr::Access(cur, { value: name, exact: false })
+      cur = WacExpr::Access(cur, { value: name, exact: false, })
       continue
     }
     if self.consume_char(b'[') {
       let name = self.parse_string_literal()
       self.expect_char(b']')
-      cur = WacExpr::Access(cur, { value: name, exact: true })
+      cur = WacExpr::Access(cur, { value: name, exact: true, })
       continue
     }
     break
@@ -472,7 +472,7 @@ fn WacParser::parse_stmt(self : WacParser) -> WacStmt raise WacParseError {
       raise WacParseError::Message("export ... cannot have alias")
     }
     self.expect_char(b';')
-    return WacStmt::Export({ expr, all, as_name })
+    return WacStmt::Export({ expr, all, as_name, })
   }
   if self.consume_keyword("import") {
     let local_name = self.parse_ident()
@@ -492,7 +492,7 @@ fn WacParser::parse_stmt(self : WacParser) -> WacStmt raise WacParseError {
       None => default_name
     }
     self.expect_char(b';')
-    return WacStmt::Import({ local_name, import_name: name, ty })
+    return WacStmt::Import({ local_name, import_name: name, ty, })
   }
   raise WacParseError::Message("unknown statement")
 }
@@ -529,7 +529,7 @@ pub fn parse_wac(source : String) -> Result[WacDocument, WacParseError] {
     let stmt = parser.parse_stmt() catch { e => return Err(e) }
     stmts.push(stmt)
   }
-  Ok({ pkg, targets, stmts })
+  Ok({ pkg, targets, stmts, })
 }
 
 ///|

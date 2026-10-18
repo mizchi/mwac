@@ -18,7 +18,7 @@ fn collect_world_candidates(
   for name, item in items {
     let kind = world_item_kind(item)
     let names = world_item_candidates(resolve, name, item)
-    candidates.push({ names, kind, item })
+    candidates.push({ names, kind, item, })
   }
   candidates
 }
@@ -91,7 +91,7 @@ pub struct ResolvedFuncType {
 pub(all) struct TypeResolveContext {
   detail : ComponentDetail
   global_space : TypeSpace
-  instance_cache : Map[UInt, InstanceExportSet]
+  instance_cache : Map[UInt32, InstanceExportSet]
 }
 
 ///|
@@ -111,7 +111,7 @@ fn build_import_map(
   imports : Array[ComponentImportDetail],
   errors : Array[String],
 ) -> Map[String, ComponentImportDetail] {
-  let map : Map[String, ComponentImportDetail] = {}
+  let map : Map[String, ComponentImportDetail] = Map([])
   for imp in imports {
     let name = bytes_to_string(imp.name)
     match map.get(name) {
@@ -132,7 +132,7 @@ fn build_export_map(
   exports : Array[ComponentExportDetail],
   errors : Array[String],
 ) -> Map[String, ComponentExportDetail] {
-  let map : Map[String, ComponentExportDetail] = {}
+  let map : Map[String, ComponentExportDetail] = Map([])
   for exp in exports {
     let name = bytes_to_string(exp.name)
     match map.get(name) {
@@ -150,7 +150,11 @@ fn build_export_map(
 
 ///|
 fn build_type_context(detail : ComponentDetail) -> TypeResolveContext {
-  { detail, global_space: build_global_space(detail.types), instance_cache: {} }
+  {
+    detail,
+    global_space: build_global_space(detail.types),
+    instance_cache: {},
+  }
 }
 
 ///|
@@ -194,7 +198,7 @@ fn types_to_entries(
 
 ///|
 pub fn build_global_space(types : Array[ComponentTypeDef]) -> TypeSpace {
-  { id: "global", entries: types_to_entries(types), outer: None }
+  { id: "global", entries: types_to_entries(types), outer: None, }
 }
 
 ///|
@@ -214,16 +218,16 @@ fn build_instance_space(
   entries : Array[InstanceTypeEntry],
   outer : TypeSpace,
 ) -> TypeSpace {
-  { id: outer.id + "/local", entries, outer: Some(outer) }
+  { id: outer.id + "/local", entries, outer: Some(outer), }
 }
 
 ///|
-fn space_key(space : TypeSpace, id : Int) -> String {
+fn space_key(space : TypeSpace, id : Int32) -> String {
   space.id + ":" + id.to_string()
 }
 
 ///|
-fn resolve_outer_space(space : TypeSpace, count : UInt) -> TypeSpace? {
+fn resolve_outer_space(space : TypeSpace, count : UInt32) -> TypeSpace? {
   let mut current = space
   let mut remaining = count + 1U
   while remaining > 0U {
@@ -241,7 +245,7 @@ fn resolve_outer_space(space : TypeSpace, count : UInt) -> TypeSpace? {
 ///|
 fn get_instance_export_set(
   ctx : TypeResolveContext,
-  index : UInt,
+  index : UInt32,
 ) -> Result[InstanceExportSet, String] {
   match ctx.instance_cache.get(index) {
     Some(cached) => Ok(cached)
@@ -265,7 +269,7 @@ fn get_instance_export_set(
 ///|
 fn resolve_alias_export(
   ctx : TypeResolveContext,
-  instance_idx : UInt,
+  instance_idx : UInt32,
   name : Bytes,
 ) -> (ComponentTypeDef, TypeSpace)? {
   let export_set = match get_instance_export_set(ctx, instance_idx) {
@@ -288,7 +292,7 @@ fn resolve_alias_export(
 fn resolve_entry(
   ctx : TypeResolveContext,
   space : TypeSpace,
-  idx : UInt,
+  idx : UInt32,
 ) -> (ComponentTypeDef, TypeSpace)? {
   if idx >= space.entries.length().reinterpret_as_uint() {
     return None
@@ -317,7 +321,7 @@ pub fn resolve_func_type_in_space(
       match resolve_entry(ctx, space, idx) {
         Some((def, def_space)) =>
           match def {
-            ComponentTypeDef::Func(ft) => Some({ func: ft, space: def_space })
+            ComponentTypeDef::Func(ft) => Some({ func: ft, space: def_space, })
             _ => None
           }
         None => None
@@ -340,7 +344,7 @@ pub fn resolve_instance_exports_from_type_ref(
       match detail.types[idx.reinterpret_as_int()] {
         ComponentTypeDef::Instance(def) => {
           let space = build_instance_space(def.entries, outer_space)
-          Ok({ exports: def.exports, space })
+          Ok({ exports: def.exports, space, })
         }
         _ => Err("instance type is not an instance definition")
       }
@@ -352,7 +356,7 @@ pub fn resolve_instance_exports_from_type_ref(
 ///|
 fn resolve_instance_exports_from_instance_index(
   detail : ComponentDetail,
-  index : UInt,
+  index : UInt32,
   outer_space : TypeSpace,
 ) -> Result[InstanceExportSet, String] {
   if index < detail.imported_instances.length().reinterpret_as_uint() {
@@ -376,7 +380,7 @@ fn resolve_instance_exports_from_instance_index(
 ///|
 fn resolve_instance_exports_from_component_index(
   detail : ComponentDetail,
-  index : UInt,
+  index : UInt32,
   outer_space : TypeSpace,
 ) -> Result[InstanceExportSet, String] {
   if index < detail.imported_components.length().reinterpret_as_uint() {
@@ -395,12 +399,12 @@ fn resolve_instance_exports_from_component_index(
   let exports : Array[InstanceExport] = []
   for exp in nested.exports {
     match exp.type_ref {
-      Some(type_ref) => exports.push({ name: exp.name, type_ref })
+      Some(type_ref) => exports.push({ name: exp.name, type_ref, })
       None => return Err("nested component export lacks type")
     }
   }
   let space = build_nested_global_space(nested.types, outer_space)
-  Ok({ exports, space })
+  Ok({ exports, space, })
 }
 
 ///|
@@ -427,8 +431,8 @@ fn check_type_bounds(
 
 ///|
 fn check_type_index_pair(
-  a_idx : UInt,
-  b_idx : UInt,
+  a_idx : UInt32,
+  b_idx : UInt32,
   ctx_a : TypeResolveContext,
   ctx_b : TypeResolveContext,
   space_a : TypeSpace,
@@ -658,8 +662,8 @@ fn check_val_type(
 
 ///|
 fn check_resource_handle(
-  a_idx : UInt,
-  b_idx : UInt,
+  a_idx : UInt32,
+  b_idx : UInt32,
   ctx_a : TypeResolveContext,
   ctx_b : TypeResolveContext,
   space_a : TypeSpace,
@@ -753,20 +757,20 @@ fn check_instance_type(
   ctx_b : TypeResolveContext,
   space_a : TypeSpace,
   space_b : TypeSpace,
-  opts? : TypeCheckOptions = { best_effort: false },
+  opts~ : TypeCheckOptions = { best_effort: false, },
 ) -> Result[Unit, String] {
-  let export_map_b : Map[String, InstanceExport] = {}
+  let export_map_b : Map[String, InstanceExport] = Map([])
   for exp in b.exports {
     export_map_b.set(exp.name.to_string(), exp)
   }
-  let matched : Map[String, Bool] = {}
+  let matched : Map[String, Bool] = Map([])
   for exp_a in a.exports {
     match export_map_b.get(exp_a.name.to_string()) {
       Some(exp_b) => {
         matched.set(exp_a.name.to_string(), true)
-        let type_map : Map[String, String] = {}
-        let res_map : Map[String, String] = {}
-        let visiting : Map[String, Bool] = {}
+        let type_map : Map[String, String] = Map([])
+        let res_map : Map[String, String] = Map([])
+        let visiting : Map[String, Bool] = Map([])
         match
           check_type_ref(
             exp_a.type_ref,
@@ -803,18 +807,18 @@ fn check_instance_type_subtype(
   ctx_b : TypeResolveContext,
   space_a : TypeSpace,
   space_b : TypeSpace,
-  opts? : TypeCheckOptions = { best_effort: false },
+  opts~ : TypeCheckOptions = { best_effort: false, },
 ) -> Result[Unit, String] {
-  let export_map_a : Map[String, InstanceExport] = {}
+  let export_map_a : Map[String, InstanceExport] = Map([])
   for exp in a.exports {
     export_map_a.set(exp.name.to_string(), exp)
   }
   for exp_b in b.exports {
     match export_map_a.get(exp_b.name.to_string()) {
       Some(exp_a) => {
-        let type_map : Map[String, String] = {}
-        let res_map : Map[String, String] = {}
-        let visiting : Map[String, Bool] = {}
+        let type_map : Map[String, String] = Map([])
+        let res_map : Map[String, String] = Map([])
+        let visiting : Map[String, Bool] = Map([])
         match
           check_type_ref_subtype(
             exp_a.type_ref,
@@ -848,7 +852,7 @@ fn check_component_type_subtype(
   outer_space_b : TypeSpace,
   opts : TypeCheckOptions,
 ) -> Result[Unit, String] {
-  let export_map_a : Map[String, InstanceExport] = {}
+  let export_map_a : Map[String, InstanceExport] = Map([])
   for exp in a.exports {
     export_map_a.set(exp.name.to_string(), exp)
   }
@@ -908,9 +912,9 @@ fn check_component_export_type_subtype(
         core_types_a, core_types_b, a_idx, b_idx, opts,
       )
     _ => {
-      let type_map : Map[String, String] = {}
-      let res_map : Map[String, String] = {}
-      let visiting : Map[String, Bool] = {}
+      let type_map : Map[String, String] = Map([])
+      let res_map : Map[String, String] = Map([])
+      let visiting : Map[String, Bool] = Map([])
       check_type_ref_subtype(
         a_ref, b_ref, ctx_a, ctx_b, space_a, space_b, type_map, res_map, visiting,
         opts,
@@ -1108,7 +1112,7 @@ pub fn compare_import_types(
   a_import : ComponentImportDetail,
   b_detail : ComponentDetail,
   b_import : ComponentImportDetail,
-  best_effort? : Bool = false,
+  best_effort~ : Bool = false,
 ) -> Result[ImportRelation, String] {
   if a_import.kind != b_import.kind {
     return Err("extern kind mismatch")
@@ -1116,9 +1120,9 @@ pub fn compare_import_types(
   let opts : TypeCheckOptions = { best_effort, }
   let ctx_a = build_type_context(a_detail)
   let ctx_b = build_type_context(b_detail)
-  let type_map_ab : Map[String, String] = {}
-  let res_map_ab : Map[String, String] = {}
-  let visiting_ab : Map[String, Bool] = {}
+  let type_map_ab : Map[String, String] = Map([])
+  let res_map_ab : Map[String, String] = Map([])
+  let visiting_ab : Map[String, Bool] = Map([])
   let ab = check_type_ref_subtype(
     a_import.type_ref,
     b_import.type_ref,
@@ -1131,9 +1135,9 @@ pub fn compare_import_types(
     visiting_ab,
     opts,
   )
-  let type_map_ba : Map[String, String] = {}
-  let res_map_ba : Map[String, String] = {}
-  let visiting_ba : Map[String, Bool] = {}
+  let type_map_ba : Map[String, String] = Map([])
+  let res_map_ba : Map[String, String] = Map([])
+  let visiting_ba : Map[String, Bool] = Map([])
   let ba = check_type_ref_subtype(
     b_import.type_ref,
     a_import.type_ref,
@@ -1160,7 +1164,7 @@ pub fn check_plug_import_export_type(
   plug_detail : ComponentDetail,
   socket_import : ComponentImportDetail,
   plug_export : ComponentExportDetail,
-  best_effort? : Bool = false,
+  best_effort~ : Bool = false,
 ) -> Result[Unit, String] {
   if socket_import.kind != plug_export.kind {
     return Err("extern kind mismatch")
@@ -1178,9 +1182,9 @@ pub fn check_plug_import_export_type(
   }
   match plug_export.type_ref {
     Some(type_ref) => {
-      let type_map : Map[String, String] = {}
-      let res_map : Map[String, String] = {}
-      let visiting : Map[String, Bool] = {}
+      let type_map : Map[String, String] = Map([])
+      let res_map : Map[String, String] = Map([])
+      let visiting : Map[String, Bool] = Map([])
       check_type_ref_subtype(
         type_ref,
         socket_import.type_ref,
@@ -1263,11 +1267,11 @@ pub fn check_component_targets(
   let errors : Array[String] = []
   let comp_imports = build_import_map(detail.imports, errors)
   let comp_exports = build_export_map(detail.exports, errors)
-  let matched_imports : Map[String, Bool] = {}
-  let matched_exports : Map[String, Bool] = {}
+  let matched_imports : Map[String, Bool] = Map([])
+  let matched_exports : Map[String, Bool] = Map([])
   let global_space = build_global_space(detail.types)
-  let instance_cache : Map[UInt, InstanceExportSet] = {}
-  let ctx = { detail, global_space, instance_cache }
+  let instance_cache : Map[UInt32, InstanceExportSet] = Map([])
+  let ctx = { detail, global_space, instance_cache, }
   let world = world_of(wit_input)
   let world_imports = collect_world_candidates(world.imports, wit_input.resolve)
   let world_exports = collect_world_candidates(world.exports, wit_input.resolve)
@@ -1433,14 +1437,14 @@ test "resolve instance alias export" {
     raw_type_sections: [],
   }
   let global_space = build_global_space(detail.types)
-  let instance_cache : Map[UInt, InstanceExportSet] = {}
+  let instance_cache : Map[UInt32, InstanceExportSet] = Map([])
   let name : Bytes = b"foo"
   let export_set = {
-    exports: [{ name, type_ref: ComponentTypeRef::Type(TypeBounds::Eq(0U)) }],
+    exports: [{ name, type_ref: ComponentTypeRef::Type(TypeBounds::Eq(0U)), }],
     space: global_space,
   }
   instance_cache.set(0U, export_set)
-  let ctx = { detail, global_space, instance_cache }
+  let ctx = { detail, global_space, instance_cache, }
   let local_space = build_instance_space(
     [InstanceTypeEntry::Alias(InstanceAliasTarget::Export(0U, name))],
     global_space,
@@ -1476,8 +1480,8 @@ test "resolve instance alias outer" {
     raw_type_sections: [],
   }
   let global_space = build_global_space(detail.types)
-  let instance_cache : Map[UInt, InstanceExportSet] = {}
-  let ctx = { detail, global_space, instance_cache }
+  let instance_cache : Map[UInt32, InstanceExportSet] = Map([])
+  let ctx = { detail, global_space, instance_cache, }
   let local_space = build_instance_space(
     [InstanceTypeEntry::Alias(InstanceAliasTarget::Outer(0U, 0U))],
     global_space,
@@ -1507,7 +1511,7 @@ test "component type subtype checks exports" {
               ComponentValType::Primitive(PrimitiveType::U32),
             ),
           },
-          { name: b"bar", type_ref: ComponentTypeRef::Instance(0U) },
+          { name: b"bar", type_ref: ComponentTypeRef::Instance(0U), },
         ],
         entries: [],
         core_types: [],
@@ -1550,9 +1554,9 @@ test "component type subtype checks exports" {
   }
   let ctx_a = build_type_context(detail_a)
   let ctx_b = build_type_context(detail_b)
-  let type_map : Map[String, String] = {}
-  let res_map : Map[String, String] = {}
-  let visiting : Map[String, Bool] = {}
+  let type_map : Map[String, String] = Map([])
+  let res_map : Map[String, String] = Map([])
+  let visiting : Map[String, Bool] = Map([])
   match
     check_type_ref_subtype(
       ComponentTypeRef::Component(0U),
@@ -1564,14 +1568,14 @@ test "component type subtype checks exports" {
       type_map,
       res_map,
       visiting,
-      { best_effort: false },
+      { best_effort: false, },
     ) {
     Ok(_) => ()
     Err(e) => fail(e)
   }
-  let type_map_eq : Map[String, String] = {}
-  let res_map_eq : Map[String, String] = {}
-  let visiting_eq : Map[String, Bool] = {}
+  let type_map_eq : Map[String, String] = Map([])
+  let res_map_eq : Map[String, String] = Map([])
+  let visiting_eq : Map[String, Bool] = Map([])
   match
     check_type_ref(
       ComponentTypeRef::Component(0U),
@@ -1583,7 +1587,7 @@ test "component type subtype checks exports" {
       type_map_eq,
       res_map_eq,
       visiting_eq,
-      { best_effort: false },
+      { best_effort: false, },
     ) {
     Ok(_) => fail("expected component type mismatch")
     Err(_) => ()
@@ -1629,10 +1633,10 @@ test "core module type compares normalized names" {
   let raw_a = build_core_module_type("foo_bar", "exp", 0x7FU.to_byte())
   let raw_b = build_core_module_type("foo-bar", "exp", 0x7FU.to_byte())
   let types_a : Array[CoreTypeRaw] = [
-    { kind: CoreTypeKind::Module, raw: raw_a },
+    { kind: CoreTypeKind::Module, raw: raw_a, },
   ]
   let types_b : Array[CoreTypeRaw] = [
-    { kind: CoreTypeKind::Module, raw: raw_b },
+    { kind: CoreTypeKind::Module, raw: raw_b, },
   ]
   match
     check_core_module_type_subtype(types_a, types_b, 0U, 0U, {
@@ -1648,10 +1652,10 @@ test "core module type compares type indices" {
   let raw_a = build_core_module_type("foo", "exp", 0x7FU.to_byte())
   let raw_b = build_core_module_type("foo", "exp", 0x7EU.to_byte())
   let types_a : Array[CoreTypeRaw] = [
-    { kind: CoreTypeKind::Module, raw: raw_a },
+    { kind: CoreTypeKind::Module, raw: raw_a, },
   ]
   let types_b : Array[CoreTypeRaw] = [
-    { kind: CoreTypeKind::Module, raw: raw_b },
+    { kind: CoreTypeKind::Module, raw: raw_b, },
   ]
   match
     check_core_module_type_subtype(types_a, types_b, 0U, 0U, {

@@ -12,6 +12,8 @@ pub fn resolve_wac_summary(String, String, best_effort? : Bool) -> Result[WacRes
 
 // Errors
 type WacParseError
+pub fn WacParseError::output(Self, &Logger) -> Unit
+pub fn WacParseError::to_string(Self) -> String
 pub impl Show for WacParseError
 
 // Types and methods
@@ -21,30 +23,35 @@ pub(all) enum WacArg {
   Named(WacName, WacExpr)
   Inferred(WacExpr)
 } derive(ToJson)
+pub fn WacArg::to_json(Self) -> Json
 
 pub(all) struct WacDocument {
   pkg : String
   targets : String?
   stmts : Array[WacStmt]
 } derive(ToJson)
+pub fn WacDocument::to_json(Self) -> Json
 
 pub(all) struct WacExport {
   expr : WacExpr
   all : Bool
   as_name : String?
 } derive(ToJson)
+pub fn WacExport::to_json(Self) -> Json
 
 pub(all) enum WacExpr {
   Name(String)
   Access(WacExpr, WacName)
   New(WacNew)
 } derive(ToJson)
+pub fn WacExpr::to_json(Self) -> Json
 
 pub(all) struct WacImport {
   local_name : String
   import_name : String
   ty : WacImportType
 } derive(ToJson)
+pub fn WacImport::to_json(Self) -> Json
 
 pub(all) enum WacImportType {
   Package(String)
@@ -52,22 +59,26 @@ pub(all) enum WacImportType {
   InlineInterface(String)
   InlineFunc(String)
 } derive(ToJson)
+pub fn WacImportType::to_json(Self) -> Json
 
 pub(all) struct WacInstantiationSummary {
   name : String
   component : String
   args : Array[String]
 } derive(ToJson)
+pub fn WacInstantiationSummary::to_json(Self) -> Json
 
 pub(all) struct WacName {
   value : String
   exact : Bool
 } derive(ToJson)
+pub fn WacName::to_json(Self) -> Json
 
 pub(all) struct WacNew {
   pkg : String
   args : Array[WacArg]
 } derive(ToJson)
+pub fn WacNew::to_json(Self) -> Json
 
 pub(all) struct WacResolveSummary {
   pkg : String
@@ -76,14 +87,15 @@ pub(all) struct WacResolveSummary {
   exports : Array[String]
   imports : Array[String]
 } derive(ToJson)
+pub fn WacResolveSummary::to_json(Self) -> Json
 
 pub(all) enum WacStmt {
   Let(String, WacExpr)
   Export(WacExport)
   Import(WacImport)
 } derive(ToJson)
+pub fn WacStmt::to_json(Self) -> Json
 
 // Type aliases
 
 // Traits
-

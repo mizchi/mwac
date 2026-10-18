@@ -7,7 +7,7 @@ test "parse wac example" {
       return
     }
   }
-  let doc = match parse_wac(source) {
+  let doc = match @composer.parse_wac(source) {
     Ok(v) => v
     Err(e) => {
       inspect("error: " + e.to_string(), content="error: ")
@@ -21,7 +21,7 @@ test "parse wac example" {
 ///|
 test "compose wac example" {
   let path = "examples/wac/script.wac"
-  let composed = match compose_wac_file(path) {
+  let composed = match @composer.compose_wac_file(path) {
     Ok(bytes) => bytes
     Err(e) => {
       inspect("error: " + e, content="error: ")
@@ -61,7 +61,7 @@ test "parse wac import alias and named access" {
     #|let app = new example:app { greeter };
     #|export app["wasi:io/outgoing-stream"];
     #|
-  let doc = match parse_wac(source) {
+  let doc = match @composer.parse_wac(source) {
     Ok(v) => v
     Err(e) => {
       inspect("error: " + e.to_string(), content="error: ")
@@ -71,20 +71,21 @@ test "parse wac import alias and named access" {
   guard doc.targets is Some("wasi:http/proxy") else { fail("missing targets") }
   assert_eq(doc.stmts.length(), 3)
   match doc.stmts[0] {
-    WacStmt::Import(imp) => {
+    @composer.WacStmt::Import(imp) => {
       assert_eq(imp.local_name, "greeter")
       assert_eq(imp.import_name, "g")
       match imp.ty {
-        WacImportType::Package(pkg) => assert_eq(pkg, "example:greeter/greeter")
+        @composer.WacImportType::Package(pkg) =>
+          assert_eq(pkg, "example:greeter/greeter")
         _ => fail("expected package import type")
       }
     }
     _ => fail("expected import stmt")
   }
   match doc.stmts[2] {
-    WacStmt::Export(exp) =>
+    @composer.WacStmt::Export(exp) =>
       match exp.expr {
-        WacExpr::Access(_, name) => {
+        @composer.WacExpr::Access(_, name) => {
           assert_true(name.exact)
           assert_eq(name.value, "wasi:io/outgoing-stream")
         }
@@ -100,7 +101,7 @@ test "parse wac let with named access and spreads" {
     #|package foo:bar;
     #|let x = new foo:bar { foo, ...i, "bar": (new baz:qux { ... }), "baz": foo["baz"].qux, ... };
     #|
-  let doc = match parse_wac(source) {
+  let doc = match @composer.parse_wac(source) {
     Ok(v) => v
     Err(e) => {
       inspect("error: " + e.to_string(), content="error: ")
@@ -109,34 +110,34 @@ test "parse wac let with named access and spreads" {
   }
   assert_eq(doc.stmts.length(), 1)
   match doc.stmts[0] {
-    WacStmt::Let(_, expr) =>
+    @composer.WacStmt::Let(_, expr) =>
       match expr {
-        WacExpr::New(new_expr) => {
+        @composer.WacExpr::New(new_expr) => {
           assert_eq(new_expr.args.length(), 5)
           match new_expr.args[0] {
-            WacArg::Inferred(_) => ()
+            @composer.WacArg::Inferred(_) => ()
             _ => fail("expected inferred arg")
           }
           match new_expr.args[1] {
-            WacArg::SpreadInstance(name) => assert_eq(name, "i")
+            @composer.WacArg::SpreadInstance(name) => assert_eq(name, "i")
             _ => fail("expected spread instance")
           }
           match new_expr.args[2] {
-            WacArg::Named(name, _) => {
+            @composer.WacArg::Named(name, _) => {
               assert_true(name.exact)
               assert_eq(name.value, "bar")
             }
             _ => fail("expected named arg")
           }
           match new_expr.args[3] {
-            WacArg::Named(name, _) => {
+            @composer.WacArg::Named(name, _) => {
               assert_true(name.exact)
               assert_eq(name.value, "baz")
             }
             _ => fail("expected named arg")
           }
           match new_expr.args[4] {
-            WacArg::SpreadAll => ()
+            @composer.WacArg::SpreadAll => ()
             _ => fail("expected spread all")
           }
         }
@@ -154,7 +155,7 @@ test "parse wac export as and spread" {
     #|export i["x"] as "y";
     #|export i...;
     #|
-  let doc = match parse_wac(source) {
+  let doc = match @composer.parse_wac(source) {
     Ok(v) => v
     Err(e) => {
       inspect("error: " + e.to_string(), content="error: ")
@@ -163,10 +164,10 @@ test "parse wac export as and spread" {
   }
   assert_eq(doc.stmts.length(), 3)
   match doc.stmts[1] {
-    WacStmt::Export(exp) => {
+    @composer.WacStmt::Export(exp) => {
       guard exp.as_name is Some("y") else { fail("missing export alias") }
       match exp.expr {
-        WacExpr::Access(_, name) => {
+        @composer.WacExpr::Access(_, name) => {
           assert_true(name.exact)
           assert_eq(name.value, "x")
         }
@@ -176,7 +177,7 @@ test "parse wac export as and spread" {
     _ => fail("expected export stmt")
   }
   match doc.stmts[2] {
-    WacStmt::Export(exp) => assert_true(exp.all)
+    @composer.WacStmt::Export(exp) => assert_true(exp.all)
     _ => fail("expected export stmt")
   }
 }
@@ -187,7 +188,7 @@ test "parse wac inline import types" {
     #|package foo:bar;
     #|import greeter: interface { greet: func() -> string; };
     #|
-  let doc = match parse_wac(source) {
+  let doc = match @composer.parse_wac(source) {
     Ok(v) => v
     Err(e) => {
       inspect("error: " + e.to_string(), content="error: ")
@@ -195,9 +196,9 @@ test "parse wac inline import types" {
     }
   }
   match doc.stmts[0] {
-    WacStmt::Import(imp) =>
+    @composer.WacStmt::Import(imp) =>
       match imp.ty {
-        WacImportType::InlineInterface(_) => ()
+        @composer.WacImportType::InlineInterface(_) => ()
         _ => fail("expected inline interface import")
       }
     _ => fail("expected import stmt")
@@ -228,14 +229,15 @@ test "compose wac dce removes unused instance" {
     #|let greeter = new example:greeter { hello: hello.hello };
     #|export greeter.greet;
     #|
-  let bytes_no = match compose_wac_source(source, base_dir) {
+  let bytes_no = match @composer.compose_wac_source(source, base_dir) {
     Ok(v) => v
     Err(e) => {
       inspect("error: " + e, content="error: ")
       return
     }
   }
-  let bytes_dce = match compose_wac_source(source, base_dir, dce=true) {
+  let bytes_dce = match
+    @composer.compose_wac_source(source, base_dir, dce=true) {
     Ok(v) => v
     Err(e) => {
       inspect("error: " + e, content="error: ")
@@ -276,7 +278,7 @@ test "compose wac spread instance mismatch" {
     #|let app = new example:hello { ...hello };
     #|export hello.hello;
     #|
-  let result = compose_wac_source(source, base_dir)
+  let result = @composer.compose_wac_source(source, base_dir)
   match result {
     Ok(_) => fail("expected spread mismatch")
     Err(e) => assert_true(e.contains("spread instance"))

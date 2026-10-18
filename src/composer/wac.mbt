@@ -10,7 +10,7 @@ priv struct ComponentSource {
 
 ///|
 fn build_import_info_map(info : ComponentInfo) -> Map[String, ImportInfo] {
-  let map : Map[String, ImportInfo] = {}
+  let map : Map[String, ImportInfo] = Map([])
   for imp in info.imports {
     map.set(imp.name.to_string(), imp)
   }
@@ -21,7 +21,7 @@ fn build_import_info_map(info : ComponentInfo) -> Map[String, ImportInfo] {
 fn build_import_detail_map2(
   detail : ComponentDetail,
 ) -> Map[String, ComponentImportDetail] {
-  let map : Map[String, ComponentImportDetail] = {}
+  let map : Map[String, ComponentImportDetail] = Map([])
   for imp in detail.imports {
     map.set(imp.name.to_string(), imp)
   }
@@ -32,7 +32,7 @@ fn build_import_detail_map2(
 fn build_export_detail_map(
   detail : ComponentDetail,
 ) -> Map[String, ComponentExportDetail] {
-  let map : Map[String, ComponentExportDetail] = {}
+  let map : Map[String, ComponentExportDetail] = Map([])
   for exp in detail.exports {
     map.set(exp.name.to_string(), exp)
   }
@@ -46,7 +46,7 @@ fn resolve_component_path(
 ) -> String raise WacParseError {
   let parts : Array[String] = []
   for part in pkg_name.split(":") {
-    parts.push(part.to_string())
+    parts.push(part.to_owned())
   }
   if parts.length() != 2 {
     raise WacParseError::Message("invalid package name: " + pkg_name)
@@ -108,7 +108,7 @@ priv struct ImportRef {
 
 ///|
 priv struct InstanceBinding {
-  index : Int
+  index : Int32
   pkg : String
 }
 
@@ -193,10 +193,10 @@ fn import_name_matches(actual : String, alias_name : String) -> Bool {
 ///|
 fn last_segment(name : String) -> String {
   match name.rev_find("/") {
-    Some(idx) => normalize_segment(name[idx + 1:].to_string())
+    Some(idx) => normalize_segment(name[idx + 1:].to_owned())
     None =>
       match name.rev_find(":") {
-        Some(idx) => normalize_segment(name[idx + 1:].to_string())
+        Some(idx) => normalize_segment(name[idx + 1:].to_owned())
         None => normalize_segment(name.to_string())
       }
   }
@@ -205,7 +205,7 @@ fn last_segment(name : String) -> String {
 ///|
 fn normalize_segment(segment : String) -> String {
   match segment.rev_find("@") {
-    Some(idx) => segment[:idx].to_string()
+    Some(idx) => segment[:idx].to_owned()
     None => segment
   }
 }
@@ -441,11 +441,11 @@ fn resolve_wac(
   base_dir : String,
   best_effort : Bool,
 ) -> Result[(Array[InstantiationPlan], Array[ExportPlan]), String] {
-  let component_cache : Map[String, ComponentSource] = {}
+  let component_cache : Map[String, ComponentSource] = Map([])
   let instantiations : Array[InstantiationPlan] = []
   let exports : Array[ExportPlan] = []
-  let instance_bindings : Map[String, InstanceBinding] = {}
-  let import_bindings : Map[String, ImportBinding] = {}
+  let instance_bindings : Map[String, InstanceBinding] = Map([])
+  let import_bindings : Map[String, ImportBinding] = Map([])
   for stmt in doc.stmts {
     match stmt {
       WacStmt::Import(import_stmt) => {
@@ -476,7 +476,7 @@ fn resolve_wac(
               Ok(v) => v
               Err(e) => return Err(e)
             }
-            let explicit_args : Map[String, ArgPlan] = {}
+            let explicit_args : Map[String, ArgPlan] = Map([])
             let mut has_spread_all = false
             let spread_instances : Array[String] = []
             for arg in new_expr.args {
@@ -826,7 +826,7 @@ fn resolve_wac(
                   }
               }
             }
-            let plan : InstantiationPlan = { name, component: comp, args }
+            let plan : InstantiationPlan = { name, component: comp, args, }
             instance_bindings.set(name, {
               index: instantiations.length(),
               pkg: new_expr.pkg,

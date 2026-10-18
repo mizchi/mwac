@@ -55,9 +55,13 @@ pub(all) suberror ParseError {
   InvalidSectionOrder
   NestedError(String)
 }
+pub fn ParseError::output(Self, &Logger) -> Unit
+pub fn ParseError::to_string(Self) -> String
 pub impl Show for ParseError
 
 type PlugError
+pub fn PlugError::output(Self, &Logger) -> Unit
+pub fn PlugError::to_string(Self) -> String
 pub impl Show for PlugError
 
 // Types and methods
@@ -73,6 +77,8 @@ pub(all) struct ComponentDetail {
   core_types : Array[CoreTypeRaw]
   raw_type_sections : Array[Bytes]
 } derive(Eq)
+pub fn ComponentDetail::equal(Self, Self) -> Bool
+pub fn ComponentDetail::not_equal(Self, Self) -> Bool
 
 pub(all) struct ComponentExportDetail {
   name : Bytes
@@ -80,6 +86,8 @@ pub(all) struct ComponentExportDetail {
   index : UInt
   type_ref : ComponentTypeRef?
 } derive(Eq)
+pub fn ComponentExportDetail::equal(Self, Self) -> Bool
+pub fn ComponentExportDetail::not_equal(Self, Self) -> Bool
 
 pub(all) enum ComponentExternDesc {
   Module(UInt)
@@ -89,38 +97,52 @@ pub(all) enum ComponentExternDesc {
   Component(UInt)
   Instance(UInt)
 } derive(Eq)
+pub fn ComponentExternDesc::equal(Self, Self) -> Bool
+pub fn ComponentExternDesc::not_equal(Self, Self) -> Bool
 
 pub(all) struct ComponentFuncType {
   params : Array[ComponentParam]
   results : Array[ComponentResult]
   is_async : Bool
 } derive(Eq)
+pub fn ComponentFuncType::equal(Self, Self) -> Bool
+pub fn ComponentFuncType::not_equal(Self, Self) -> Bool
 
 pub(all) struct ComponentImportDetail {
   name : Bytes
   kind : ExternKind
   type_ref : ComponentTypeRef
 } derive(Eq)
+pub fn ComponentImportDetail::equal(Self, Self) -> Bool
+pub fn ComponentImportDetail::not_equal(Self, Self) -> Bool
 
 pub(all) struct ComponentInfo {
   imports : Array[ImportInfo]
   exports : Array[ExportInfo]
 } derive(Eq)
+pub fn ComponentInfo::equal(Self, Self) -> Bool
+pub fn ComponentInfo::not_equal(Self, Self) -> Bool
 
 pub(all) enum ComponentInstanceDef {
   Instantiate(UInt)
   FromExports(Array[ExportInfo])
 } derive(Eq)
+pub fn ComponentInstanceDef::equal(Self, Self) -> Bool
+pub fn ComponentInstanceDef::not_equal(Self, Self) -> Bool
 
 pub(all) struct ComponentParam {
   name : Bytes
   type_ : ComponentValType
 } derive(Eq)
+pub fn ComponentParam::equal(Self, Self) -> Bool
+pub fn ComponentParam::not_equal(Self, Self) -> Bool
 
 pub(all) struct ComponentResult {
   name : Bytes?
   type_ : ComponentValType
 } derive(Eq)
+pub fn ComponentResult::equal(Self, Self) -> Bool
+pub fn ComponentResult::not_equal(Self, Self) -> Bool
 
 pub(all) enum ComponentTypeDef {
   Defined(ComponentValType)
@@ -129,12 +151,16 @@ pub(all) enum ComponentTypeDef {
   Resource
   Component(ComponentTypeDetail)
 } derive(Eq)
+pub fn ComponentTypeDef::equal(Self, Self) -> Bool
+pub fn ComponentTypeDef::not_equal(Self, Self) -> Bool
 
 pub(all) struct ComponentTypeDetail {
   exports : Array[InstanceExport]
   entries : Array[InstanceTypeEntry]
   core_types : Array[CoreTypeRaw]
 } derive(Eq)
+pub fn ComponentTypeDetail::equal(Self, Self) -> Bool
+pub fn ComponentTypeDetail::not_equal(Self, Self) -> Bool
 
 pub(all) enum ComponentTypeRef {
   Module(UInt)
@@ -144,6 +170,8 @@ pub(all) enum ComponentTypeRef {
   Component(UInt)
   Instance(UInt)
 } derive(Eq)
+pub fn ComponentTypeRef::equal(Self, Self) -> Bool
+pub fn ComponentTypeRef::not_equal(Self, Self) -> Bool
 
 pub(all) enum ComponentValType {
   Primitive(PrimitiveType)
@@ -164,21 +192,29 @@ pub(all) enum ComponentValType {
   Stream(ComponentValType?)
   FixedSizeList(ComponentValType, UInt)
 } derive(Eq)
+pub fn ComponentValType::equal(Self, Self) -> Bool
+pub fn ComponentValType::not_equal(Self, Self) -> Bool
 
 pub(all) enum CoreTypeKind {
   Module
   Other
 } derive(Eq)
+pub fn CoreTypeKind::equal(Self, Self) -> Bool
+pub fn CoreTypeKind::not_equal(Self, Self) -> Bool
 
 pub(all) struct CoreTypeRaw {
   kind : CoreTypeKind
   raw : Bytes
 } derive(Eq)
+pub fn CoreTypeRaw::equal(Self, Self) -> Bool
+pub fn CoreTypeRaw::not_equal(Self, Self) -> Bool
 
 pub(all) struct ExportInfo {
   name : Bytes
   kind : ExternKind
 } derive(Eq)
+pub fn ExportInfo::equal(Self, Self) -> Bool
+pub fn ExportInfo::not_equal(Self, Self) -> Bool
 
 pub(all) enum ExternKind {
   CoreModule
@@ -188,6 +224,10 @@ pub(all) enum ExternKind {
   Component
   Instance
 } derive(Eq)
+pub fn ExternKind::equal(Self, Self) -> Bool
+pub fn ExternKind::not_equal(Self, Self) -> Bool
+pub fn ExternKind::output(Self, &Logger) -> Unit
+pub fn ExternKind::to_string(Self) -> String
 pub impl Show for ExternKind
 
 pub(all) struct ImportInfo {
@@ -195,6 +235,8 @@ pub(all) struct ImportInfo {
   kind : ExternKind
   raw_desc : Bytes
 } derive(Eq)
+pub fn ImportInfo::equal(Self, Self) -> Bool
+pub fn ImportInfo::not_equal(Self, Self) -> Bool
 
 pub enum ImportRelation {
   Equal
@@ -218,11 +260,15 @@ pub(all) enum InstanceAliasTarget {
   Export(UInt, Bytes)
   Unknown
 } derive(Eq)
+pub fn InstanceAliasTarget::equal(Self, Self) -> Bool
+pub fn InstanceAliasTarget::not_equal(Self, Self) -> Bool
 
 pub(all) struct InstanceExport {
   name : Bytes
   type_ref : ComponentTypeRef
 } derive(Eq)
+pub fn InstanceExport::equal(Self, Self) -> Bool
+pub fn InstanceExport::not_equal(Self, Self) -> Bool
 
 pub struct InstanceExportSet {
   exports : Array[InstanceExport]
@@ -233,11 +279,15 @@ pub(all) struct InstanceTypeDef {
   exports : Array[InstanceExport]
   entries : Array[InstanceTypeEntry]
 } derive(Eq)
+pub fn InstanceTypeDef::equal(Self, Self) -> Bool
+pub fn InstanceTypeDef::not_equal(Self, Self) -> Bool
 
 pub(all) enum InstanceTypeEntry {
   Local(ComponentTypeDef)
   Alias(InstanceAliasTarget)
 } derive(Eq)
+pub fn InstanceTypeEntry::equal(Self, Self) -> Bool
+pub fn InstanceTypeEntry::not_equal(Self, Self) -> Bool
 
 pub(all) struct InstantiateArgEntry {
   name : Bytes
@@ -280,11 +330,15 @@ pub(all) enum PrimitiveType {
   Char
   String
 } derive(Eq)
+pub fn PrimitiveType::equal(Self, Self) -> Bool
+pub fn PrimitiveType::not_equal(Self, Self) -> Bool
 
 pub(all) struct RecordField {
   name : Bytes
   type_ : ComponentValType
 } derive(Eq)
+pub fn RecordField::equal(Self, Self) -> Bool
+pub fn RecordField::not_equal(Self, Self) -> Bool
 
 pub struct ResolvedFuncType {
   func : ComponentFuncType
@@ -295,6 +349,8 @@ pub(all) enum TypeBounds {
   Eq(UInt)
   SubResource
 } derive(Eq)
+pub fn TypeBounds::equal(Self, Self) -> Bool
+pub fn TypeBounds::not_equal(Self, Self) -> Bool
 
 pub(all) struct TypeResolveContext {
   detail : ComponentDetail
@@ -313,8 +369,9 @@ pub(all) struct VariantCase {
   type_ : ComponentValType?
   refines : UInt?
 } derive(Eq)
+pub fn VariantCase::equal(Self, Self) -> Bool
+pub fn VariantCase::not_equal(Self, Self) -> Bool
 
 // Type aliases
 
 // Traits
-

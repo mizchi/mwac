@@ -71,8 +71,8 @@ fn check_inline_import_type(
       }
   }
   let global_space = build_global_space(detail.types)
-  let instance_cache : Map[UInt, InstanceExportSet] = {}
-  let ctx = TypeResolveContext::{ detail, global_space, instance_cache }
+  let instance_cache : Map[UInt32, InstanceExportSet] = Map([])
+  let ctx = TypeResolveContext::{ detail, global_space, instance_cache, }
   let result = match item {
     @wit.RWorldItem::Interface(iface_ref) => {
       if import_detail.kind != ExternKind::Instance {

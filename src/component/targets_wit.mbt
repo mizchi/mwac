@@ -11,8 +11,8 @@ pub fn check_func_signature(
   if func.params.length() != comp_func.params.length() {
     return Err("param count mismatch for `\{func_name}`")
   }
-  let type_map : Map[String, UInt] = {}
-  let res_map : Map[String, UInt] = {}
+  let type_map : Map[String, UInt32] = Map([])
+  let res_map : Map[String, UInt32] = Map([])
   for i in 0..<func.params.length() {
     let (_, wit_ty) = func.params[i]
     let comp_ty = comp_func.params[i].type_
@@ -50,11 +50,11 @@ pub fn check_interface(
   label : String,
   errors : Array[String],
 ) -> Unit {
-  let export_map : Map[String, InstanceExport] = {}
+  let export_map : Map[String, InstanceExport] = Map([])
   for exp in export_set.exports {
     export_map.set(bytes_to_string(exp.name), exp)
   }
-  let matched : Map[String, Bool] = {}
+  let matched : Map[String, Bool] = Map([])
   for name, func in iface.functions {
     match export_map.get(name) {
       Some(exp) => {
@@ -84,8 +84,8 @@ fn check_wit_type(
   wit_ty : @wit.RType,
   comp_val : ComponentValType,
   space : TypeSpace,
-  type_map : Map[String, UInt],
-  res_map : Map[String, UInt],
+  type_map : Map[String, UInt32],
+  res_map : Map[String, UInt32],
   ctx : TypeResolveContext,
 ) -> Result[Unit, String] {
   match wit_ty {
@@ -162,11 +162,11 @@ fn check_wit_type(
 ///|
 fn check_wit_type_def(
   wit_res : @wit.Resolve,
-  id : Int,
+  id : Int32,
   comp_val : ComponentValType,
   space : TypeSpace,
-  type_map : Map[String, UInt],
-  res_map : Map[String, UInt],
+  type_map : Map[String, UInt32],
+  res_map : Map[String, UInt32],
   ctx : TypeResolveContext,
 ) -> Result[Unit, String] {
   let def = wit_res.types[id].kind
@@ -213,12 +213,12 @@ fn check_wit_type_def(
 ///|
 fn check_wit_record(
   wit_res : @wit.Resolve,
-  id : Int,
+  id : Int32,
   fields : Array[@wit.RRecordField],
   comp_val : ComponentValType,
   space : TypeSpace,
-  type_map : Map[String, UInt],
-  res_map : Map[String, UInt],
+  type_map : Map[String, UInt32],
+  res_map : Map[String, UInt32],
   ctx : TypeResolveContext,
 ) -> Result[Unit, String] {
   match comp_val {
@@ -269,12 +269,12 @@ fn check_wit_record(
 ///|
 fn check_wit_variant(
   wit_res : @wit.Resolve,
-  id : Int,
+  id : Int32,
   cases : Array[@wit.RVariantCase],
   comp_val : ComponentValType,
   space : TypeSpace,
-  type_map : Map[String, UInt],
-  res_map : Map[String, UInt],
+  type_map : Map[String, UInt32],
+  res_map : Map[String, UInt32],
   ctx : TypeResolveContext,
 ) -> Result[Unit, String] {
   match comp_val {
@@ -322,12 +322,12 @@ fn check_wit_variant(
 ///|
 fn check_wit_list(
   wit_res : @wit.Resolve,
-  id : Int,
+  id : Int32,
   inner : @wit.RType,
   comp_val : ComponentValType,
   space : TypeSpace,
-  type_map : Map[String, UInt],
-  res_map : Map[String, UInt],
+  type_map : Map[String, UInt32],
+  res_map : Map[String, UInt32],
   ctx : TypeResolveContext,
 ) -> Result[Unit, String] {
   match comp_val {
@@ -354,12 +354,12 @@ fn check_wit_list(
 ///|
 fn check_wit_option(
   wit_res : @wit.Resolve,
-  id : Int,
+  id : Int32,
   inner : @wit.RType,
   comp_val : ComponentValType,
   space : TypeSpace,
-  type_map : Map[String, UInt],
-  res_map : Map[String, UInt],
+  type_map : Map[String, UInt32],
+  res_map : Map[String, UInt32],
   ctx : TypeResolveContext,
 ) -> Result[Unit, String] {
   match comp_val {
@@ -386,13 +386,13 @@ fn check_wit_option(
 ///|
 fn check_wit_result(
   wit_res : @wit.Resolve,
-  id : Int,
+  id : Int32,
   ok : @wit.RType?,
   err : @wit.RType?,
   comp_val : ComponentValType,
   space : TypeSpace,
-  type_map : Map[String, UInt],
-  res_map : Map[String, UInt],
+  type_map : Map[String, UInt32],
+  res_map : Map[String, UInt32],
   ctx : TypeResolveContext,
 ) -> Result[Unit, String] {
   match comp_val {
@@ -438,12 +438,12 @@ fn check_wit_result(
 ///|
 fn check_wit_tuple(
   wit_res : @wit.Resolve,
-  id : Int,
+  id : Int32,
   items : Array[@wit.RType],
   comp_val : ComponentValType,
   space : TypeSpace,
-  type_map : Map[String, UInt],
-  res_map : Map[String, UInt],
+  type_map : Map[String, UInt32],
+  res_map : Map[String, UInt32],
   ctx : TypeResolveContext,
 ) -> Result[Unit, String] {
   match comp_val {
@@ -488,12 +488,12 @@ fn check_wit_tuple(
 
 ///|
 fn check_wit_flags(
-  id : Int,
+  id : Int32,
   names : Array[String],
   comp_val : ComponentValType,
   space : TypeSpace,
-  type_map : Map[String, UInt],
-  res_map : Map[String, UInt],
+  type_map : Map[String, UInt32],
+  res_map : Map[String, UInt32],
   ctx : TypeResolveContext,
 ) -> Result[Unit, String] {
   match comp_val {
@@ -526,12 +526,12 @@ fn check_wit_flags(
 
 ///|
 fn check_wit_enum(
-  id : Int,
+  id : Int32,
   names : Array[String],
   comp_val : ComponentValType,
   space : TypeSpace,
-  type_map : Map[String, UInt],
-  res_map : Map[String, UInt],
+  type_map : Map[String, UInt32],
+  res_map : Map[String, UInt32],
   ctx : TypeResolveContext,
 ) -> Result[Unit, String] {
   match comp_val {
@@ -564,11 +564,11 @@ fn check_wit_enum(
 
 ///|
 fn check_wit_resource(
-  id : Int,
+  id : Int32,
   comp_val : ComponentValType,
   space : TypeSpace,
-  type_map : Map[String, UInt],
-  _res_map : Map[String, UInt],
+  type_map : Map[String, UInt32],
+  _res_map : Map[String, UInt32],
   ctx : TypeResolveContext,
 ) -> Result[Unit, String] {
   match comp_val {
@@ -599,8 +599,8 @@ fn check_wit_handle(
   kind : @wit.RHandleKind,
   comp_val : ComponentValType,
   space : TypeSpace,
-  type_map : Map[String, UInt],
-  res_map : Map[String, UInt],
+  type_map : Map[String, UInt32],
+  res_map : Map[String, UInt32],
   ctx : TypeResolveContext,
 ) -> Result[Unit, String] {
   match comp_val {
@@ -656,11 +656,11 @@ fn check_wit_handle(
 
 ///|
 fn check_type_index_for_handle(
-  idx : UInt,
+  idx : UInt32,
   kind : @wit.RHandleKind,
   space : TypeSpace,
-  type_map : Map[String, UInt],
-  res_map : Map[String, UInt],
+  type_map : Map[String, UInt32],
+  res_map : Map[String, UInt32],
   ctx : TypeResolveContext,
 ) -> Result[Unit, String] {
   match resolve_entry(ctx, space, idx) {
@@ -676,11 +676,11 @@ fn check_type_index_for_handle(
 
 ///|
 fn check_type_index(
-  id : Int,
-  idx : UInt,
+  id : Int32,
+  idx : UInt32,
   space : TypeSpace,
-  type_map : Map[String, UInt],
-  _res_map : Map[String, UInt],
+  type_map : Map[String, UInt32],
+  _res_map : Map[String, UInt32],
   next : (ComponentValType, TypeSpace) -> Result[Unit, String],
   ctx : TypeResolveContext,
 ) -> Result[Unit, String] {

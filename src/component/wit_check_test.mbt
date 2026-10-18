@@ -16,7 +16,7 @@ test "wit check compose example" {
   let strings_res = resolve_wit(strings_wit)
   match (socket_res, math_res, strings_res) {
     (Some(socket), Some(math), Some(strings)) => {
-      let result = check_plug_wit(socket, [math, strings])
+      let result = @component.check_plug_wit(socket, [math, strings])
       match result {
         Ok(_) => inspect("ok", content="ok")
         Err(msg) => inspect("error: " + msg, content="error: ")

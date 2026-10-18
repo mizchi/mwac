@@ -17,9 +17,12 @@ pub(all) enum PrimitiveType {
 } derive(Eq)
 
 ///|
+pub extend PrimitiveType with Eq::{not_equal, equal}
+
+///|
 pub(all) enum ComponentValType {
   Primitive(PrimitiveType)
-  TypeIndex(UInt)
+  TypeIndex(UInt32)
   List(ComponentValType)
   Map(ComponentValType, ComponentValType)
   Record(Array[RecordField])
@@ -29,13 +32,16 @@ pub(all) enum ComponentValType {
   Enum(Array[Bytes])
   Option(ComponentValType)
   Result(ComponentValType?, ComponentValType?)
-  Own(UInt)
-  Borrow(UInt)
+  Own(UInt32)
+  Borrow(UInt32)
   ErrorContext
   Future(ComponentValType?)
   Stream(ComponentValType?)
-  FixedSizeList(ComponentValType, UInt)
+  FixedSizeList(ComponentValType, UInt32)
 } derive(Eq)
+
+///|
+pub extend ComponentValType with Eq::{not_equal, equal}
 
 ///|
 pub(all) struct RecordField {
@@ -44,11 +50,17 @@ pub(all) struct RecordField {
 } derive(Eq)
 
 ///|
+pub extend RecordField with Eq::{not_equal, equal}
+
+///|
 pub(all) struct VariantCase {
   name : Bytes
   type_ : ComponentValType?
-  refines : UInt?
+  refines : UInt32?
 } derive(Eq)
+
+///|
+pub extend VariantCase with Eq::{not_equal, equal}
 
 ///|
 pub(all) struct ComponentParam {
@@ -57,10 +69,16 @@ pub(all) struct ComponentParam {
 } derive(Eq)
 
 ///|
+pub extend ComponentParam with Eq::{not_equal, equal}
+
+///|
 pub(all) struct ComponentResult {
   name : Bytes?
   type_ : ComponentValType
 } derive(Eq)
+
+///|
+pub extend ComponentResult with Eq::{not_equal, equal}
 
 ///|
 pub(all) struct ComponentFuncType {
@@ -70,20 +88,29 @@ pub(all) struct ComponentFuncType {
 } derive(Eq)
 
 ///|
+pub extend ComponentFuncType with Eq::{not_equal, equal}
+
+///|
 pub(all) enum TypeBounds {
-  Eq(UInt)
+  Eq(UInt32)
   SubResource
 } derive(Eq)
 
 ///|
+pub extend TypeBounds with Eq::{not_equal, equal}
+
+///|
 pub(all) enum ComponentExternDesc {
-  Module(UInt)
-  Func(UInt)
+  Module(UInt32)
+  Func(UInt32)
   Value(ComponentValType)
   Type(TypeBounds)
-  Component(UInt)
-  Instance(UInt)
+  Component(UInt32)
+  Instance(UInt32)
 } derive(Eq)
+
+///|
+pub extend ComponentExternDesc with Eq::{not_equal, equal}
 
 ///|
 /// Simplified extern kind used by plug logic
@@ -97,7 +124,13 @@ pub(all) enum ExternKind {
 } derive(Eq)
 
 ///|
-pub impl Show for ExternKind with output(self, logger) {
+pub extend ExternKind with Eq::{not_equal, equal}
+
+///|
+pub extend ExternKind with Show::{to_string, output}
+
+///|
+pub impl Show for ExternKind with fn output(self, logger) {
   let name = match self {
     CoreModule => "CoreModule"
     Func => "Func"
@@ -111,13 +144,16 @@ pub impl Show for ExternKind with output(self, logger) {
 
 ///|
 pub(all) enum ComponentTypeRef {
-  Module(UInt)
-  Func(UInt)
+  Module(UInt32)
+  Func(UInt32)
   Value(ComponentValType)
   Type(TypeBounds)
-  Component(UInt)
-  Instance(UInt)
+  Component(UInt32)
+  Instance(UInt32)
 } derive(Eq)
+
+///|
+pub extend ComponentTypeRef with Eq::{not_equal, equal}
 
 ///|
 pub(all) struct ImportInfo {
@@ -127,11 +163,17 @@ pub(all) struct ImportInfo {
 } derive(Eq)
 
 ///|
+pub extend ImportInfo with Eq::{not_equal, equal}
+
+///|
 pub(all) struct ComponentImportDetail {
   name : Bytes
   kind : ExternKind
   type_ref : ComponentTypeRef
 } derive(Eq)
+
+///|
+pub extend ComponentImportDetail with Eq::{not_equal, equal}
 
 ///|
 pub(all) struct ExportInfo {
@@ -140,12 +182,18 @@ pub(all) struct ExportInfo {
 } derive(Eq)
 
 ///|
+pub extend ExportInfo with Eq::{not_equal, equal}
+
+///|
 pub(all) struct ComponentExportDetail {
   name : Bytes
   kind : ExternKind
-  index : UInt
+  index : UInt32
   type_ref : ComponentTypeRef?
 } derive(Eq)
+
+///|
+pub extend ComponentExportDetail with Eq::{not_equal, equal}
 
 ///|
 pub(all) struct ComponentInfo {
@@ -154,10 +202,16 @@ pub(all) struct ComponentInfo {
 } derive(Eq)
 
 ///|
+pub extend ComponentInfo with Eq::{not_equal, equal}
+
+///|
 pub(all) struct InstanceExport {
   name : Bytes
   type_ref : ComponentTypeRef
 } derive(Eq)
+
+///|
+pub extend InstanceExport with Eq::{not_equal, equal}
 
 ///|
 pub(all) enum ComponentTypeDef {
@@ -169,11 +223,17 @@ pub(all) enum ComponentTypeDef {
 } derive(Eq)
 
 ///|
+pub extend ComponentTypeDef with Eq::{not_equal, equal}
+
+///|
 pub(all) struct ComponentTypeDetail {
   exports : Array[InstanceExport]
   entries : Array[InstanceTypeEntry]
   core_types : Array[CoreTypeRaw]
 } derive(Eq)
+
+///|
+pub extend ComponentTypeDetail with Eq::{not_equal, equal}
 
 ///|
 pub(all) enum CoreTypeKind {
@@ -182,10 +242,16 @@ pub(all) enum CoreTypeKind {
 } derive(Eq)
 
 ///|
+pub extend CoreTypeKind with Eq::{not_equal, equal}
+
+///|
 pub(all) struct CoreTypeRaw {
   kind : CoreTypeKind
   raw : Bytes
 } derive(Eq)
+
+///|
+pub extend CoreTypeRaw with Eq::{not_equal, equal}
 
 ///|
 pub(all) enum InstanceTypeEntry {
@@ -194,11 +260,17 @@ pub(all) enum InstanceTypeEntry {
 } derive(Eq)
 
 ///|
+pub extend InstanceTypeEntry with Eq::{not_equal, equal}
+
+///|
 pub(all) enum InstanceAliasTarget {
-  Outer(UInt, UInt)
-  Export(UInt, Bytes)
+  Outer(UInt32, UInt32)
+  Export(UInt32, Bytes)
   Unknown
 } derive(Eq)
+
+///|
+pub extend InstanceAliasTarget with Eq::{not_equal, equal}
 
 ///|
 pub(all) struct InstanceTypeDef {
@@ -207,10 +279,16 @@ pub(all) struct InstanceTypeDef {
 } derive(Eq)
 
 ///|
+pub extend InstanceTypeDef with Eq::{not_equal, equal}
+
+///|
 pub(all) enum ComponentInstanceDef {
-  Instantiate(UInt)
+  Instantiate(UInt32)
   FromExports(Array[ExportInfo])
 } derive(Eq)
+
+///|
+pub extend ComponentInstanceDef with Eq::{not_equal, equal}
 
 ///|
 pub(all) struct ComponentDetail {
@@ -225,3 +303,6 @@ pub(all) struct ComponentDetail {
   core_types : Array[CoreTypeRaw]
   raw_type_sections : Array[Bytes]
 } derive(Eq)
+
+///|
+pub extend ComponentDetail with Eq::{not_equal, equal}

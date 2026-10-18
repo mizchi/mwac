@@ -15,7 +15,7 @@ test "targets hello component" {
       return
     }
   }
-  let result = check_component_targets(bytes, resolved)
+  let result = @component.check_component_targets(bytes, resolved)
   match result {
     Ok(_) => inspect("ok", content="ok")
     Err(e) => inspect("error: " + e, content="error: ")

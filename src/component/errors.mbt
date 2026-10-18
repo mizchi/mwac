@@ -8,13 +8,16 @@ pub(all) suberror ParseError {
   InvalidFormat(String) // Invalid format
   // Component Model specific errors
   InvalidLayer // Invalid component layer byte
-  UnsupportedSection(UInt) // Unsupported section type
+  UnsupportedSection(UInt32) // Unsupported section type
   InvalidSectionOrder // Invalid section order
   NestedError(String) // Error in nested module/component
 }
 
 ///|
-pub impl Show for ParseError with output(self, logger) {
+pub extend ParseError with Show::{to_string, output}
+
+///|
+pub impl Show for ParseError with fn output(self, logger) {
   match self {
     UnexpectedEof => logger.write_string("UnexpectedEof")
     InvalidMagic => logger.write_string("InvalidMagic")

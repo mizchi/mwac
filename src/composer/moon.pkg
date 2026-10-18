@@ -1,11 +1,10 @@
 import {
-  "moonbitlang/core/bytes",
   "moonbitlang/core/encoding/utf8",
-  "moonbitlang/x/fs" @fs,
-  "mizchi/wit" @wit,
-  "mizchi/mwac/component" @component,
+  "moonbitlang/x/fs",
+  "mizchi/wit",
+  "mizchi/mwac/component",
 }
 
 import {
-  "mizchi/mwac/component" @component,
+  "mizchi/mwac/component",
 } for "test"

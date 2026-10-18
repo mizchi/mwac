@@ -18,12 +18,12 @@ fn compute_reachable_instances(
   instantiations : Array[InstantiationPlan],
   exports : Array[ExportPlan],
 ) -> Map[String, Bool] {
-  let deps_map : Map[String, Array[String]] = {}
+  let deps_map : Map[String, Array[String]] = Map([])
   for inst in instantiations {
     deps_map.set(inst.name, collect_inst_dependencies(inst))
   }
   let queue : Array[String] = []
-  let reachable : Map[String, Bool] = {}
+  let reachable : Map[String, Bool] = Map([])
   for exp in exports {
     match exp {
       ExportPlan::Item(plan) =>

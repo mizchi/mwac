@@ -1,8 +1,8 @@
 ///|
 fn has_export(
-  exports : Array[ExportInfo],
+  exports : Array[@component.ExportInfo],
   name : Bytes,
-  kind : ExternKind,
+  kind : @component.ExternKind,
 ) -> Bool {
   for e in exports {
     if e.kind == kind && e.name == name {
@@ -35,7 +35,9 @@ test "plug compose example" {
       return
     }
   }
-  let result = plug_components(socket_bytes, [math_bytes, strings_bytes])
+  let result = @component.plug_components(socket_bytes, [
+    math_bytes, strings_bytes,
+  ])
   let composed = match result {
     Ok(bytes) => bytes
     Err(e) => {
@@ -43,14 +45,14 @@ test "plug compose example" {
       return
     }
   }
-  let socket_info = match parse_component_info(socket_bytes) {
+  let socket_info = match @component.parse_component_info(socket_bytes) {
     Ok(v) => v
     Err(e) => {
       inspect("parse error: " + e.to_string(), content="parse error: ")
       return
     }
   }
-  let composed_info = match parse_component_info(composed) {
+  let composed_info = match @component.parse_component_info(composed) {
     Ok(v) => v
     Err(e) => {
       inspect("parse error: " + e.to_string(), content="parse error: ")
@@ -80,7 +82,7 @@ test "plug core module import" {
       return
     }
   }
-  let result = plug_components(socket_bytes, [plug_bytes])
+  let result = @component.plug_components(socket_bytes, [plug_bytes])
   let composed = match result {
     Ok(bytes) => bytes
     Err(e) => {
@@ -88,7 +90,7 @@ test "plug core module import" {
       return
     }
   }
-  let composed_info = match parse_component_info(composed) {
+  let composed_info = match @component.parse_component_info(composed) {
     Ok(v) => v
     Err(e) => {
       inspect("parse error: " + e.to_string(), content="parse error: ")
@@ -118,7 +120,7 @@ test "plug wasi http p3 adapter + app" {
     }
   }
   // Debug: check raw_type_sections
-  let adapter_detail = match parse_component_detail(adapter_bytes) {
+  let adapter_detail = match @component.parse_component_detail(adapter_bytes) {
     Ok(d) => d
     Err(e) => {
       fail("parse detail error: " + e.to_string())
@@ -136,7 +138,11 @@ test "plug wasi http p3 adapter + app" {
       "  section " + i.to_string() + ": " + sec.length().to_string() + " bytes",
     )
   }
-  let result = plug_components(adapter_bytes, [app_bytes], best_effort=true)
+  let result = @component.plug_components(
+    adapter_bytes,
+    [app_bytes],
+    best_effort=true,
+  )
   let composed = match result {
     Ok(bytes) => bytes
     Err(e) => {
@@ -144,7 +150,7 @@ test "plug wasi http p3 adapter + app" {
       return
     }
   }
-  let composed_info = match parse_component_info(composed) {
+  let composed_info = match @component.parse_component_info(composed) {
     Ok(v) => v
     Err(e) => {
       fail("parse error: " + e.to_string())
@@ -178,7 +184,7 @@ test "plug wac example" {
       return
     }
   }
-  let result = plug_components(socket_bytes, [plug_bytes])
+  let result = @component.plug_components(socket_bytes, [plug_bytes])
   let composed = match result {
     Ok(bytes) => bytes
     Err(e) => {
@@ -186,14 +192,14 @@ test "plug wac example" {
       return
     }
   }
-  let socket_info = match parse_component_info(socket_bytes) {
+  let socket_info = match @component.parse_component_info(socket_bytes) {
     Ok(v) => v
     Err(e) => {
       inspect("parse error: " + e.to_string(), content="parse error: ")
       return
     }
   }
-  let composed_info = match parse_component_info(composed) {
+  let composed_info = match @component.parse_component_info(composed) {
     Ok(v) => v
     Err(e) => {
       inspect("parse error: " + e.to_string(), content="parse error: ")
