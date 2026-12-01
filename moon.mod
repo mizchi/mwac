@@ -3,9 +3,9 @@ name = "mizchi/mwac"
 version = "0.2.2"
 
 import {
-  "moonbitlang/x@0.5.5",
-  "mizchi/wit@0.3.3",
-  "moonbitlang/async@0.22.5",
+  "moonbitlang/x@0.5.9",
+  "mizchi/wit@0.4.1",
+  "moonbitlang/async@0.22.11",
 }
 
 readme = "README.md"

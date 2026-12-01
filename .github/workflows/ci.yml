@@ -22,3 +22,8 @@ jobs:
         run: moon check --deny-warn --target js
       - name: Moon test
         run: moon test --target js
+      - name: Build Wasm examples
+        run: |
+          for module in examples/hello examples/compose/apps/main/component examples/compose/libs/{math,strings}/component; do
+            moon -C "$module" build --target wasm --release
+          done

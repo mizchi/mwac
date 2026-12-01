@@ -1453,10 +1453,10 @@ test "resolve instance alias export" {
     Some(
       (
         ComponentTypeDef::Defined(
-          ComponentValType::Primitive(PrimitiveType::U32)
+          ComponentValType::Primitive(PrimitiveType::U32),
         ),
         _,
-      )
+      ),
     ) => ()
     _ => fail("expected alias export to resolve")
   }
@@ -1490,10 +1490,10 @@ test "resolve instance alias outer" {
     Some(
       (
         ComponentTypeDef::Defined(
-          ComponentValType::Primitive(PrimitiveType::U32)
+          ComponentValType::Primitive(PrimitiveType::U32),
         ),
         _,
-      )
+      ),
     ) => ()
     _ => fail("expected alias outer to resolve")
   }

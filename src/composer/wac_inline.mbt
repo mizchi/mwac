@@ -1,6 +1,6 @@
 ///|
 fn inline_wit_source(ty : WacImportType) -> (String, String) {
-  let inline_name = "inline_import"
+  let inline_name = "inline-import"
   let (source, name) = match ty {
     WacImportType::InlineInterface(body) => {
       let src = "package wac:inline;\n" +

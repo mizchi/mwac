@@ -1,5 +1,6 @@
 ///|
 /// Parse a component binary to extract import/export summaries.
+#warnings("-result_error_return")
 pub fn parse_component_info(bytes : Bytes) -> Result[ComponentInfo, ParseError] {
   try parse_component_info_raise(bytes) catch {
     error => Err(error)
@@ -10,6 +11,7 @@ pub fn parse_component_info(bytes : Bytes) -> Result[ComponentInfo, ParseError] 
 
 ///|
 /// Parse a component binary to extract type-aware details.
+#warnings("-result_error_return")
 pub fn parse_component_detail(
   bytes : Bytes,
 ) -> Result[ComponentDetail, ParseError] {
