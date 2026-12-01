@@ -498,6 +498,7 @@ fn WacParser::parse_stmt(self : WacParser) -> WacStmt raise WacParseError {
 }
 
 ///|
+#warnings("-result_error_return")
 pub fn parse_wac(source : String) -> Result[WacDocument, WacParseError] {
   let parser = WacParser::new(source)
   parser.skip_ws()

@@ -26,7 +26,7 @@ pub fn uppercase(s : String) -> String {
 }
 
 ///|
-pub fn repeat(s : String, n : UInt) -> String {
+pub fn repeat(s : String, n : UInt32) -> String {
   let result = StringBuilder::new()
   for i = 0; i < n.reinterpret_as_int(); i = i + 1 {
     result.write_string(s)

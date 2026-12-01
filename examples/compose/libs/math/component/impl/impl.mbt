@@ -1,17 +1,17 @@
 // Math library implementation
 
 ///|
-pub fn add(a : Int, b : Int) -> Int {
+pub fn add(a : Int32, b : Int32) -> Int32 {
   a + b
 }
 
 ///|
-pub fn multiply(a : Int, b : Int) -> Int {
+pub fn multiply(a : Int32, b : Int32) -> Int32 {
   a * b
 }
 
 ///|
-pub fn factorial(n : UInt) -> UInt64 {
+pub fn factorial(n : UInt32) -> UInt64 {
   fn fact(n : UInt64) -> UInt64 {
     if n <= 1UL {
       1UL

@@ -157,6 +157,7 @@ fn build_import_detail_map(
 }
 
 ///|
+#warnings("-result_error_return")
 fn merge_import_info(
   merged : Array[ImportInfo],
   merged_details : Array[ComponentImportDetail],
@@ -233,6 +234,7 @@ fn fail_unsupported(name : Bytes, kind : ExternKind) -> PlugError {
 }
 
 ///|
+#warnings("-result_error_return")
 fn parse_info(bytes : Bytes) -> Result[ComponentInfo, PlugError] {
   match parse_component_info(bytes) {
     Ok(v) => Ok(v)
@@ -241,6 +243,7 @@ fn parse_info(bytes : Bytes) -> Result[ComponentInfo, PlugError] {
 }
 
 ///|
+#warnings("-result_error_return")
 fn parse_detail(bytes : Bytes) -> Result[ComponentDetail, PlugError] {
   match parse_component_detail(bytes) {
     Ok(v) => Ok(v)
@@ -250,6 +253,7 @@ fn parse_detail(bytes : Bytes) -> Result[ComponentDetail, PlugError] {
 
 ///|
 /// Compose a socket component with plug components.
+#warnings("-result_error_return")
 pub fn plug_components(
   socket_bytes : Bytes,
   plug_bytes : Array[Bytes],

@@ -2,11 +2,10 @@
 // Import module: example:math/operations
 
 ///|
-pub fn add(a : Int, b : Int) -> Int = "example:math/operations" "add"
+pub fn add(a : Int32, b : Int32) -> Int32 = "example:math/operations" "add"
 
 ///|
-pub fn factorial(n : UInt) -> UInt64 = "example:math/operations" "factorial"
+pub fn factorial(n : UInt32) -> UInt64 = "example:math/operations" "factorial"
 
 ///|
-pub fn multiply(a : Int, b : Int) -> Int = "example:math/operations" "multiply"
-
+pub fn multiply(a : Int32, b : Int32) -> Int32 = "example:math/operations" "multiply"

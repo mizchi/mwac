@@ -154,6 +154,7 @@ fn check_wit_type(
         ComponentValType::Primitive(PrimitiveType::String) => Ok(())
         _ => Err("expected string")
       }
+    @wit.RType::ErrorContext => Err("error-context type is not supported yet")
     @wit.RType::Id(id) =>
       check_wit_type_def(wit_res, id, comp_val, space, type_map, res_map, ctx)
   }
@@ -207,6 +208,9 @@ fn check_wit_type_def(
       check_wit_handle(kind, comp_val, space, type_map, res_map, ctx)
     @wit.RTypeKind::Future(_) => Err("future type is not supported yet")
     @wit.RTypeKind::Stream(_) => Err("stream type is not supported yet")
+    @wit.RTypeKind::FixedLengthList(_, _) =>
+      Err("fixed-length list type is not supported yet")
+    @wit.RTypeKind::Map(_, _) => Err("map type is not supported yet")
   }
 }
 
